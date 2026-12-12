@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiSmart Pro - Navegação e Roteirização Avançada</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981',
+                            600: '#059669', 700: '#047857', 800: '#065f46',
+                            900: '#064e3b', 950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 flex flex-col overflow-x-hidden">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-emerald-400 flex items-center justify-center font-bold text-xl text-slate-950 shadow-md">
+                L
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight text-white">LogiSmart Pro</h1>
+                <p class="text-xs text-slate-400">Curitiba • Módulo Motorista & GPS</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <select id="userRole" onchange="switchRole(this.value)" class="bg-slate-900 text-slate-200 text-xs font-medium px-3 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                <option value="motorista">Visão Motorista (GPS)</option>
+                <option value="gestor">Painel Gestor</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 space-y-6 pb-20">
+
+        <!-- ================= VISÃO MOTORISTA ================= -->
+        <div id="viewMotorista" class="space-y-6">
+            <div class="glass-card p-6 rounded-3xl space-y-4 border border-emerald-500/30">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-semibold">Rota Ativa Curitiba</span>
+                        <h2 class="text-xl font-bold text-white mt-2">Carlos Silva (Moto 07)</h2>
+                        <p class="text-xs text-slate-400">GPS de Alta Precisão Sincronizado</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">Status da Rota</div>
+                        <div class="text-xs font-bold text-emerald-400 flex items-center justify-end">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping mr-1.5"></span> Em Andamento
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel GPS em Destaque para o Motorista -->
+                <div class="p-4 bg-slate-900/90 rounded-2xl border border-emerald-500/40 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-emerald-400 flex items-center">
+                            <i data-lucide="navigation" class="w-4 h-4 mr-1.5"></i> Navegação GPS Direta
+                        </span>
+                        <span id="paradaAtualBadge" class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded font-mono">Parada 1</span>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="text-base font-bold text-white" id="proxDestinoEndereco">Carregando endereço...</div>
+                            <div class="text-xs text-slate-400" id="proxDestinoCliente">Destinatário: -</div>
+                        </div>
+                        <div class="flex space-x-2 w-full sm:w-auto">
+                            <a id="btnGoogleMaps" href="#" target="_blank" class="flex-1 sm:flex-initial px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs flex items-center justify-center space-x-2 shadow transition">
+                                <i data-lucide="map" class="w-4 h-4"></i><span>Google Maps</span>
+                            </a>
+                            <a id="btnWaze" href="#" target="_blank" class="flex-1 sm:flex-initial px-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold text-xs flex items-center justify-center space-x-2 shadow transition">
+                                <i data-lucide="compass" class="w-4 h-4"></i><span>Waze</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de Paradas para Baixa -->
+                <div class="space-y-3 pt-2">
+                    <h3 class="font-bold text-sm text-white flex items-center justify-between">
+                        <span>Suas Paradas Roteirizadas</span>
+                        <span class="text-xs text-slate-400" id="contadorParadasPendentes">0 pendentes</span>
+                    </h3>
+                    <div id="listaParadasMotorista" class="space-y-2">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VISÃO GESTOR ================= -->
+        <div id="viewGestor" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-3xl space-y-4">
+                <h3 class="font-bold text-lg text-white">Central de Controle de Cargas</h3>
+                <p class="text-xs text-slate-400">Adicione ou gerencie pacotes para os motoristas visualizarem em tempo real no GPS.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="novoNome" placeholder="Nome do Destinatário" class="bg-slate-900 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800">
+                    <input type="text" id="novoEndereco" placeholder="Endereço em Curitiba (Ex: Rua XV, 100)" class="bg-slate-900 text-xs text-white px-3 py-2.5 rounded-xl border border-slate-800">
+                    <button onclick="adicionarEncomenda()" class="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs py-2.5 transition">Adicionar Pacote</button>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/40">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-900 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">ID</th><th class="p-3">Destinatário</th><th class="p-3">Endereço</th><th class="p-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaGestorBody" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        let encomendas = [
+            { id: 'SP-301', nome: 'Mariana Souza', endereco: 'Rua XV de Novembro, 1200, Curitiba - PR', status: 'Pendente' },
+            { id: 'SP-302', nome: 'Lucas Oliveira', endereco: 'Av. Batel, 1500, Curitiba - PR', status: 'Pendente' },
+            { id: 'SP-303', nome: 'Camila Santos', endereco: 'Rua Professor Nivaldo Braga, 629, Curitiba - PR', status: 'Pendente' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            atualizarApp();
+        });
+
+        function switchRole(role) {
+            if (role === 'motorista') {
+                document.getElementById('viewMotorista').classList.remove('hidden');
+                document.getElementById('viewGestor').classList.add('hidden');
+            } else {
+                document.getElementById('viewMotorista').classList.add('hidden');
+                document.getElementById('viewGestor').classList.remove('hidden');
+            }
+        }
+
+        function atualizarApp() {
+            renderizarMotorista();
+            renderizarGestor();
+            lucide.createIcons();
+        }
+
+        function renderizarMotorista() {
+            const pendentes = encomendas.filter(e => e.status === 'Pendente');
+            document.getElementById('contadorParadasPendentes').innerText = `${pendentes.length} pendentes`;
+
+            if (pendentes.length > 0) {
+                let atual = pendentes[0];
+                document.getElementById('proxDestinoEndereco').innerText = atual.endereco;
+                document.getElementById('proxDestinoCliente').innerText = `Destinatário: ${atual.nome} (${atual.id})`;
+                document.getElementById('paradaAtualBadge').innerText = `Parada Ativa`;
+
+                let query = encodeURIComponent(atual.endereco);
+                document.getElementById('btnGoogleMaps').href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+                document.getElementById('btnWaze').href = `https://waze.com/ul?q=${query}&navigate=yes`;
+            } else {
+                document.getElementById('proxDestinoEndereco').innerText = 'Todas as entregas foram concluídas!';
+                document.getElementById('proxDestinoCliente').innerText = 'Bom trabalho, rota finalizada com sucesso.';
+                document.getElementById('btnGoogleMaps').href = '#';
+                document.getElementById('btnWaze').href = '#';
+            }
+
+            const container = document.getElementById('listaParadasMotorista');
+            container.innerHTML = '';
+            encomendas.forEach((e, index) => {
+                let badge = e.status === 'Entregue' 
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Entregue</span>'
+                    : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">Pendente</span>';
+
+                container.innerHTML += `
+                    <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-white">#${index + 1} - ${e.endereco}</div>
+                            <div class="text-[11px] text-slate-400">Cliente: ${e.nome}</div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            ${badge}
+                            ${e.status === 'Pendente' ? `<button onclick="marcarEntregue('${e.id}')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-lg text-xs transition">Dar Baixa</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderizarGestor() {
+            const tbody = document.getElementById('tabelaGestorBody');
+            tbody.innerHTML = '';
+            encomendas.forEach(e => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-3 font-mono text-white">${e.id}</td>
+                        <td class="p-3 text-slate-200">${e.nome}</td>
+                        <td class="p-3 text-slate-300">${e.endereco}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300">${e.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function marcarEntregue(id) {
+            let enc = encomendas.find(e => e.id === id);
+            if (enc) {
+                enc.status = 'Entregue';
+                atualizarApp();
+            }
+        }
+
+        function adicionarEncomenda() {
+            let nome = document.getElementById('novoNome').value;
+            let end = document.getElementById('novoEndereco').value;
+            if (!nome || !end) {
+                alert('Preencha o nome e o endereço!');
+                return;
+            }
+            encomendas.push({ id: 'SP-' + Math.floor(100 + Math.random() * 900), nome, endereco: end + ', Curitiba - PR', status: 'Pendente' });
+            document.getElementById('novoNome').value = '';
+            document.getElementById('novoEndereco').value = '';
+            atualizarApp();
+            alert('Pacote adicionado com sucesso!');
+        }
+    </script>
+</body>
+</html>
